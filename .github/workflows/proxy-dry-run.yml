@@ -85,6 +85,7 @@ jobs:
         uses: ./_action_path/
         with:
           artifacts_path: dist
+          use_trusted_publishing: true
           trusted_publishing_url: ${{ inputs.proxy_url }}
 
       # In a dry run the proxy refuses the first call it would have forwarded,

@@ -5,7 +5,7 @@ The channel's maintainers hold the only anaconda.org token, as a secret of the W
 
 ## How it works
 
-`upload_wheels.sh` points anaconda-client at the Worker as its API server and passes the workflow's OIDC token, with audience `scientific-python-nightly-wheels`, where the client would pass its own token.
+With `use_trusted_publishing: true`, `upload_wheels.sh` points anaconda-client at the Worker as its API server and passes the workflow's OIDC token, with audience `scientific-python-nightly-wheels`, where the client would pass its own token.
 For every call the Worker:
 
 1. Verifies the token's signature against GitHub's published keys, along with its issuer, audience, and expiry.
@@ -47,6 +47,7 @@ To confirm it on Cloudflare without uploading anything:
 - Create an organization token for `scientific-python-nightly-wheels` itself, with the API write and Python upload scopes, from the organization's Access settings or with `anaconda auth --create --org scientific-python-nightly-wheels`.
   No extra account is needed, and uploads are attributed to the organization.
 - `npx wrangler secret put ANACONDA_TOKEN`, then set `DRY_RUN = "false"` and deploy.
+- Replace the placeholder default of `trusted_publishing_url` in `action.yml` with the Worker's real URL, so that projects only need `use_trusted_publishing: true`.
 - Deploy from a workflow on `main` rather than from a laptop, so that the registry in `packages.json` is reviewed before it takes effect.
   Whoever can deploy the Worker can upload anything to the channel.
 

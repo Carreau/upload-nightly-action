@@ -53,6 +53,22 @@ uploads with the channel's token, provided your repository is registered for the
 package in [`proxy/packages.json`](proxy/packages.json). It is not open to
 projects yet; see [`proxy/README.md`](proxy/README.md) for how it works.
 
+Once it is, the upload step needs no token or secret:
+
+```yml
+jobs:
+  upload:
+    permissions:
+      id-token: write
+    steps:
+      ...
+      - name: Upload wheel
+        uses: scientific-python/upload-nightly-action@<sha>
+        with:
+          artifacts_path: dist
+          use_trusted_publishing: true
+```
+
 ## Using a different channel
 
 This Github Action can upload your nightly builds to a different channel. To do so,

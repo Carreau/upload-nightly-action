@@ -26,20 +26,31 @@ if [ -z "${ANACONDA_ORG}" ]; then
 fi
 
 
+USE_TRUSTED_PUBLISHING="${INPUT_USE_TRUSTED_PUBLISHING:-false}"
 TRUSTED_PUBLISHING_URL="${INPUT_TRUSTED_PUBLISHING_URL:-}"
 
-# if the ANACONDA_TOKEN is empty and trusted publishing is not set up,
-# exit with status -1
-# this is to prevent accidental uploads
-if [ -z "${ANACONDA_TOKEN}" ] && [ -z "${TRUSTED_PUBLISHING_URL}" ]; then
-  echo "ANACONDA_TOKEN is empty , exiting..."
+if [ "${USE_TRUSTED_PUBLISHING}" = "true" ]; then
+  # Ask for one way of uploading only, so that it is clear which one is used
+  if [ -n "${ANACONDA_TOKEN}" ]; then
+    echo "Give either an upload token or use_trusted_publishing, not both, exiting..."
+    exit -1
+  fi
+  if [ -z "${TRUSTED_PUBLISHING_URL}" ]; then
+    echo "TRUSTED_PUBLISHING_URL is empty, exiting..."
+    exit -1
+  fi
+  # The proxy can only tell who is uploading from the workflow's OIDC token
+  if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+    echo "Trusted publishing needs an OIDC token: give the job 'permissions: id-token: write', exiting..."
+    exit -1
+  fi
+elif [ "${USE_TRUSTED_PUBLISHING}" != "false" ]; then
+  echo "use_trusted_publishing must be true or false, not '${USE_TRUSTED_PUBLISHING}', exiting..."
   exit -1
-fi
-
-# Trusted publishing goes through the proxy, which can only tell who is
-# uploading from the workflow's OIDC token
-if [ -z "${ANACONDA_TOKEN}" ] && [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-  echo "Trusted publishing needs an OIDC token: give the job 'permissions: id-token: write', exiting..."
+# if the ANACONDA_TOKEN is empty, exit with status -1
+# this is to prevent accidental uploads
+elif [ -z "${ANACONDA_TOKEN}" ]; then
+  echo "ANACONDA_TOKEN is empty , exiting..."
   exit -1
 fi
 
@@ -68,7 +79,7 @@ INPUT_ARTIFACTS_PATH="${INPUT_ARTIFACTS_PATH%/}"
 # upload wheels
 echo "Uploading wheels to anaconda.org..."
 
-if [ -n "${ANACONDA_TOKEN}" ]; then
+if [ "${USE_TRUSTED_PUBLISHING}" != "true" ]; then
   # Note: ${LABEL_ARGS} must not be quoted during shell parameter expansion,
   # else it will be treated as a file and not additional command arguments.
   anaconda --token "${ANACONDA_TOKEN}" upload \
