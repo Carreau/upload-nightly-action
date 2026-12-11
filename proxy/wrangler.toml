@@ -1,0 +1,16 @@
+name = "upload-nightly-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Workers Logs record each request's CPU time, which is what decides whether
+# the free plan's 10 ms limit is enough, and keep the upload audit trail.
+[observability]
+enabled = true
+
+[vars]
+ANACONDA_ORG = "scientific-python-nightly-wheels"
+UPSTREAM = "https://api.anaconda.org"
+AUDIENCE = "scientific-python-nightly-wheels"
+# While "true", tokens are checked and calls authorized but nothing is
+# forwarded to anaconda.org, and no ANACONDA_TOKEN secret is needed.
+DRY_RUN = "true"

@@ -24,3 +24,15 @@ updates:
           - "*"
     labels:
       - "chore"
+
+  # Maintain wrangler, the only dependency of the upload proxy
+  - package-ecosystem: "npm"
+    directory: "/proxy"
+    schedule:
+      interval: "monthly"
+    groups:
+      npm:
+        patterns:
+          - "*"
+    labels:
+      - "chore"

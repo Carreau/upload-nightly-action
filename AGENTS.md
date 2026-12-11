@@ -16,6 +16,9 @@ The hour between the two is deliberate: a package must be flagged before it can 
 This repository nags other projects about silently broken automation, so its own cron jobs must not fail quietly.
 It is called as a job rather than used as a composite action because `ci.yml` checks out to `_action_path` and `remove-wheels.yml` does not check out at all.
 
+`proxy/` is an experimental Cloudflare Worker for trusted publishing: it swaps a workflow's GitHub OIDC token for the channel's anaconda.org token, for packages registered in `proxy/packages.json`.
+It is plain JavaScript on WebCrypto with no runtime dependencies, so that the same modules run under Node for `npm test`; `proxy/README.md` explains the design.
+
 ## Conventions
 
 Pin third-party actions to a full commit SHA with a `# vX.Y.Z` comment; Dependabot updates them monthly as a single group.
