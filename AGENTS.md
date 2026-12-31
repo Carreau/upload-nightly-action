@@ -30,12 +30,14 @@ It is plain JavaScript whose only runtime dependency is [`jose`](https://github.
 
 Pin third-party actions to a full commit SHA with a `# vX.Y.Z` comment; Dependabot updates them monthly as a single group.
 
-Run the Python tools with `uv run --with-requirements tools/requirements.txt <script>`, which is how the workflows invoke them; the scripts carry no PEP 723 header, so that their dependencies are declared in exactly one place.
-That file pins exact versions rather than a `uv.lock`, because Dependabot has no `uv` ecosystem and an unmaintainable lock would only rot, while it does understand `tools/requirements.txt` and proposes updates monthly.
+Run the Python tools with `uv run --project tools <script>` from the root of the repository; the workflows add `--locked --no-dev`.
+`tools/` is a uv project, so their dependencies are declared in exactly one place, `tools/pyproject.toml`, and the scripts carry no PEP 723 header.
+Dependabot updates it and `tools/uv.lock` monthly; after changing a dependency by hand, run `uv lock --project tools`, or `--locked` fails.
+The project lives in `tools/` rather than at the root because the published action does not use it.
 `scientific-python/issue-from-pytest-log-action` is worth reading for the rest of the house style, though it locks its scripts individually where this repository does not.
 
-Pin versions exactly, as `pixi.toml` and `tools/requirements.txt` both do.
-Do not add a `[tool.uv] exclude-newer` window to a script whose dependencies Dependabot pins: uv then refuses to resolve any pin newer than the cutoff, leaving every Dependabot pull request unresolvable until the release ages past it.
+Pin versions exactly, as `pixi.toml` and `tools/pyproject.toml` both do.
+Do not add an `exclude-newer` window to the `[tool.uv]` table there: uv then refuses to resolve any pin newer than the cutoff, leaving every Dependabot pull request unresolvable until the release ages past it.
 The window in `pixi.toml` is fine, because those versions are bumped by hand.
 
 Format Python with `ruff format --line-length 100`; there is no ruff configuration in the repository yet, so pass the length explicitly.
@@ -63,7 +65,7 @@ Dry runs still authenticate and still read issues; they only skip writes.
 The thresholds are constants at the top of the script rather than command line options, by request: add an option only when something actually needs to vary.
 `RETENTION_DAYS` must stay in step with the 30 days in `remove-wheels.yml` and the policy section of `README.md`.
 
-Tests live in `tests/test_check_stale_wheels.py` and run with `uv run --with-requirements tools/requirements.txt tests/test_check_stale_wheels.py`.
+Tests live in `tests/test_check_stale_wheels.py` and run, along with the other tools' tests, with `uv run --directory tools pytest`.
 They stub the network, so they are fast and safe to run anywhere.
 Every case in them is a real package whose metadata would break a naive implementation; add to that table rather than replacing it when the resolution logic changes.
 

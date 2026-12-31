@@ -1,16 +1,10 @@
-#!/usr/bin/env python
 """Tests for ``tools/check_registration.py``: what goes green, and what must not."""
 
 import json
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-
 import check_registration as cr
+import pytest
 
 ENTRY = {
     "repository": "ipython/ipython",
@@ -94,7 +88,3 @@ def test_new_commits_take_the_approval_off(monkeypatch, tmp_path, action, code):
     path.write_text(json.dumps({**event, "pull_request": refs}))
     assert cr.main([str(path)]) == code
     assert bool(removed) == bool(code)
-
-
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-v"]))

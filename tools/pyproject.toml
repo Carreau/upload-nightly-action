@@ -1,0 +1,29 @@
+# The environment of the Python tools in this repository, and the only place their
+# dependencies are declared. Run a tool from the root of the repository with:
+#
+#     uv run --project tools <script>
+#
+# uv.lock holds what these resolve to, with hashes. Dependabot updates both.
+
+[project]
+name = "upload-nightly-action-tools"
+version = "0"
+requires-python = ">=3.14"
+dependencies = [
+    "PyGithub==2.11.0",       # both scripts: the GitHub API
+    "cryptography==50.0.1",   # check_registration.py: the ids in PyPI provenance
+    "jinja2==3.1.6",          # check_stale_wheels.py: rendering the status site
+    "markdown-it-py==4.4.0",  # check_stale_wheels.py: the README as the site's front page
+    "requests==2.34.2",       # both scripts: the anaconda.org and PyPI APIs
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+# Only an environment: there is nothing to build or install
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["../tests"]

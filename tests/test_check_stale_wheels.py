@@ -1,16 +1,11 @@
-#!/usr/bin/env python
 """Tests for ``tools/check_stale_wheels.py``."""
 
 import re
-import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-
 import check_stale_wheels
+import pytest
 
 # Real metadata, trimmed to the keys that matter. Every case here is one that a
 # package on the channel actually exercises.
@@ -145,7 +140,3 @@ def test_own_packages_match_test_package():
     pyproject = Path(__file__).resolve().parent / "test_package" / "pyproject.toml"
     name = re.search(r'^name = "([^"]+)"', pyproject.read_text(), re.MULTILINE).group(1)
     assert name in check_stale_wheels.OWN_PACKAGES
-
-
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-v"]))

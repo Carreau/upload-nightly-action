@@ -45,5 +45,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          uv run --with-requirements tools/requirements.txt \
+          uv run --locked --no-dev --project tools \
             tools/check_registration.py "${GITHUB_EVENT_PATH}"
